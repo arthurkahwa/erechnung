@@ -77,7 +77,7 @@ chmod +x ~/.local/bin/erechnung
 
 `~/.local/bin` must be on your `PATH`.
 On Windows run `uv run erechnung invoice.yaml` from the repository folder, or give the full path to the script.
-Some runtime messages of the script are still in German; `--help` is in English.
+All console messages and `--help` are in English. The text printed on the invoice itself (PDF and XML, e.g. "Rechnungsnummer", "Zahlbar ohne Abzug bis") stays German, because the invoice goes to a German recipient.
 
 ## Usage
 

@@ -120,44 +120,44 @@ def to_dec(v) -> Decimal | None:
 
 # (Pfad, Beschreibung inkl. BT-Nummer)
 REQUIRED = [
-    ("invoice.issue_date", "Rechnungsdatum (BT-2)"),
-    ("invoice.type_code", "Rechnungstyp (BT-3)"),
-    ("invoice.currency", "Waehrung (BT-5)"),
-    ("invoice.buyer_reference", "Referenz des Kaeufers / Bestellung (BT-10)"),
-    ("invoice.billing_period.start", "Leistungszeitraum Beginn (BT-73)"),
-    ("invoice.billing_period.end", "Leistungszeitraum Ende (BT-74)"),
-    ("invoice.seller.name", "Verkaeufer Name (BT-27)"),
-    ("invoice.seller.address.street", "Verkaeufer Strasse (BT-35)"),
-    ("invoice.seller.address.postal_code", "Verkaeufer PLZ (BT-38)"),
-    ("invoice.seller.address.city", "Verkaeufer Ort (BT-37)"),
-    ("invoice.seller.address.country", "Verkaeufer Land (BT-40)"),
+    ("invoice.issue_date", "Invoice date (BT-2)"),
+    ("invoice.type_code", "Invoice type (BT-3)"),
+    ("invoice.currency", "Currency (BT-5)"),
+    ("invoice.buyer_reference", "Buyer reference / order (BT-10)"),
+    ("invoice.billing_period.start", "Billing period start (BT-73)"),
+    ("invoice.billing_period.end", "Billing period end (BT-74)"),
+    ("invoice.seller.name", "Seller name (BT-27)"),
+    ("invoice.seller.address.street", "Seller street (BT-35)"),
+    ("invoice.seller.address.postal_code", "Seller postal code (BT-38)"),
+    ("invoice.seller.address.city", "Seller city (BT-37)"),
+    ("invoice.seller.address.country", "Seller country (BT-40)"),
     ("invoice.seller.tax_registration.tax_number",
-     "Verkaeufer Steuernummer (BT-32)"),
-    ("invoice.seller.contact.phone", "Verkaeufer Telefon (BT-42)"),
-    ("invoice.seller.contact.email", "Verkaeufer E-Mail (BT-43 / BT-34)"),
+     "Seller tax number (BT-32)"),
+    ("invoice.seller.contact.phone", "Seller phone (BT-42)"),
+    ("invoice.seller.contact.email", "Seller email (BT-43 / BT-34)"),
     ("invoice.seller.payment.iban", "IBAN (BT-84)"),
-    ("invoice.seller.payment.bank_name", "Bankname (PDF-Fusszeile)"),
-    ("invoice.buyer.name", "Kaeufer Name (BT-44)"),
-    ("invoice.buyer.contact_name", "Kaeufer Ansprechpartner (BT-56 / z.Hd.)"),
-    ("invoice.buyer.contact_mail", "Kaeufer E-Mail (BT-49)"),
-    ("invoice.buyer.address.street", "Kaeufer Strasse (BT-50)"),
-    ("invoice.buyer.address.postal_code", "Kaeufer PLZ (BT-53)"),
-    ("invoice.buyer.address.city", "Kaeufer Ort (BT-52)"),
-    ("invoice.buyer.address.country", "Kaeufer Land (BT-55)"),
-    ("invoice.totals.net", "Summe netto (BT-109)"),
-    ("invoice.totals.vat_rate", "Steuersatz (BT-119)"),
-    ("invoice.totals.vat_amount", "Steuerbetrag (BT-110)"),
-    ("invoice.totals.gross", "Summe brutto (BT-112)"),
+    ("invoice.seller.payment.bank_name", "Bank name (PDF footer)"),
+    ("invoice.buyer.name", "Buyer name (BT-44)"),
+    ("invoice.buyer.contact_name", "Buyer contact person (BT-56 / attn.)"),
+    ("invoice.buyer.contact_mail", "Buyer email (BT-49)"),
+    ("invoice.buyer.address.street", "Buyer street (BT-50)"),
+    ("invoice.buyer.address.postal_code", "Buyer postal code (BT-53)"),
+    ("invoice.buyer.address.city", "Buyer city (BT-52)"),
+    ("invoice.buyer.address.country", "Buyer country (BT-55)"),
+    ("invoice.totals.net", "Net total (BT-109)"),
+    ("invoice.totals.vat_rate", "VAT rate (BT-119)"),
+    ("invoice.totals.vat_amount", "VAT amount (BT-110)"),
+    ("invoice.totals.gross", "Gross total (BT-112)"),
 ]
 LINE_REQUIRED = [
-    ("id", "Positions-ID (BT-126)"),
-    ("name", "Positionsname (BT-153)"),
-    ("quantity", "Menge (BT-129)"),
-    ("unit_code", "Einheit (BT-130)"),
-    ("unit_price", "Einzelpreis netto (BT-146)"),
-    ("line_net", "Positionssumme netto (BT-131)"),
-    ("vat_category", "Steuerkategorie (BT-151)"),
-    ("vat_rate", "Steuersatz (BT-152)"),
+    ("id", "Line ID (BT-126)"),
+    ("name", "Line name (BT-153)"),
+    ("quantity", "Quantity (BT-129)"),
+    ("unit_code", "Unit (BT-130)"),
+    ("unit_price", "Net unit price (BT-146)"),
+    ("line_net", "Net line total (BT-131)"),
+    ("vat_category", "VAT category (BT-151)"),
+    ("vat_rate", "VAT rate (BT-152)"),
 ]
 
 
@@ -166,58 +166,58 @@ def load_and_check(path: Path) -> tuple[dict | None, Problems]:
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except Exception as e:  # noqa: BLE001
-        p.err(f"YAML nicht lesbar: {e}")
+        p.err(f"YAML not readable: {e}")
         return None, p
     if not isinstance(data, dict) or "invoice" not in data:
-        p.err("Wurzelschluessel 'invoice' fehlt")
+        p.err("Root key 'invoice' is missing")
         return None, p
 
     for path_, label in REQUIRED:
         if not filled(get(data, path_)):
-            p.err(f"Pflichtfeld fehlt/leer: {path_}  [{label}]")
+            p.err(f"Required field missing/empty: {path_}  [{label}]")
 
     inv = data["invoice"]
     lines = inv.get("lines")
     if not isinstance(lines, list) or not lines:
-        p.err("Pflichtfeld fehlt/leer: invoice.lines  [mind. eine Position, BG-25]")
+        p.err("Required field missing/empty: invoice.lines  [at least one line, BG-25]")
         lines = []
     for i, ln in enumerate(lines, 1):
         for key, label in LINE_REQUIRED:
             if not filled(ln.get(key) if isinstance(ln, dict) else None):
-                p.err(f"Pflichtfeld fehlt/leer: invoice.lines[{i}].{key}  [{label}]")
+                p.err(f"Required field missing/empty: invoice.lines[{i}].{key}  [{label}]")
 
     if p.errors:
         return data, p
 
     # ---- Formate ----
     if str(inv["type_code"]) not in {"380", "381", "384", "389", "326", "751"}:
-        p.err(f"type_code '{inv['type_code']}' unzulaessig (typisch 380 = Rechnung)")
+        p.err(f"type_code '{inv['type_code']}' not allowed (typically 380 = invoice)")
     if not re.fullmatch(r"[A-Z]{3}", str(inv["currency"])):
-        p.err("currency muss ein ISO-4217-Code sein (z.B. EUR)")
+        p.err("currency must be an ISO 4217 code (e.g. EUR)")
     issue = to_date(inv["issue_date"])
     start = to_date(inv["billing_period"]["start"])
     end = to_date(inv["billing_period"]["end"])
     for nm, v in (("issue_date", issue), ("billing_period.start", start),
                   ("billing_period.end", end)):
         if v is None:
-            p.err(f"{nm}: kein gueltiges Datum (JJJJ-MM-TT)")
+            p.err(f"{nm}: not a valid date (YYYY-MM-DD)")
     if start and end and end < start:
-        p.err("billing_period.end liegt vor billing_period.start")
+        p.err("billing_period.end is before billing_period.start")
     if issue and end and issue < end:
-        p.warn("Rechnungsdatum liegt vor dem Ende des Leistungszeitraums")
+        p.warn("Invoice date is before the end of the billing period")
     for who in ("seller", "buyer"):
         c = str(inv[who]["address"]["country"])
         if not re.fullmatch(r"[A-Z]{2}", c):
-            p.err(f"{who}.address.country muss ISO-3166-Alpha-2 sein (z.B. DE)")
+            p.err(f"{who}.address.country must be ISO 3166 alpha-2 (e.g. DE)")
     if not iban_ok(str(inv["seller"]["payment"]["iban"])):
-        p.err("IBAN ungueltig (Pruefsumme)")
+        p.err("IBAN invalid (checksum)")
     for nm, v in (("seller.contact.email", inv["seller"]["contact"]["email"]),
                   ("buyer.contact_mail", inv["buyer"]["contact_mail"])):
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", str(v)):
-            p.err(f"{nm}: keine gueltige E-Mail-Adresse")
+            p.err(f"{nm}: not a valid email address")
     cc = inv["buyer"].get("cc_mail")
     if filled(cc) and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", str(cc)):
-        p.err("buyer.cc_mail: keine gueltige E-Mail-Adresse")
+        p.err("buyer.cc_mail: not a valid email address")
 
     # ---- Rechnen ----
     sum_net = D(0)
@@ -226,50 +226,50 @@ def load_and_check(path: Path) -> tuple[dict | None, Problems]:
         qty, up, net = to_dec(ln["quantity"]), to_dec(ln["unit_price"]), to_dec(ln["line_net"])
         rate = to_dec(ln.get("vat_rate"))
         if None in (qty, up, net, rate):
-            p.err(f"Position {i}: quantity/unit_price/line_net/vat_rate nicht numerisch")
+            p.err(f"Line {i}: quantity/unit_price/line_net/vat_rate not numeric")
             continue
         if qty <= 0:
-            p.err(f"Position {i}: quantity muss > 0 sein")
+            p.err(f"Line {i}: quantity must be > 0")
         if q2(qty * up) != net:
-            p.err(f"Position {i}: line_net {net} != quantity*unit_price {q2(qty * up)}")
+            p.err(f"Line {i}: line_net {net} != quantity*unit_price {q2(qty * up)}")
         cat = str(ln["vat_category"])
         if cat not in VAT_CATEGORIES:
-            p.err(f"Position {i}: vat_category '{cat}' unzulaessig")
+            p.err(f"Line {i}: vat_category '{cat}' not allowed")
         if cat in ZERO_RATE_CATEGORIES and rate != 0:
-            p.err(f"Position {i}: Kategorie {cat} verlangt vat_rate 0")
+            p.err(f"Line {i}: category {cat} requires vat_rate 0")
         if cat == "S" and rate <= 0:
-            p.err(f"Position {i}: Kategorie S verlangt vat_rate > 0")
+            p.err(f"Line {i}: category S requires vat_rate > 0")
         if not re.fullmatch(r"[A-Z0-9]{2,3}", str(ln["unit_code"])):
-            p.err(f"Position {i}: unit_code kein UN/ECE-Code (z.B. C62, HUR, DAY)")
+            p.err(f"Line {i}: unit_code is not a UN/ECE code (e.g. C62, HUR, DAY)")
         sum_net += net
         rates.add((cat, rate))
     if len(rates) > 1:
-        p.err("Mehrere Steuersaetze/-kategorien: vom Skript noch nicht unterstuetzt")
+        p.err("Multiple VAT rates/categories: not yet supported by the script")
 
     tot = inv["totals"]
     tn, tr, tv, tg = (to_dec(tot[k]) for k in ("net", "vat_rate", "vat_amount", "gross"))
     if None in (tn, tr, tv, tg):
-        p.err("totals.* nicht numerisch")
+        p.err("totals.* not numeric")
     else:
         if tn != sum_net:
-            p.err(f"totals.net {tn} != Summe der Positionen {sum_net}")
+            p.err(f"totals.net {tn} != sum of lines {sum_net}")
         if rates and tr != next(iter(rates))[1]:
-            p.err(f"totals.vat_rate {tr} != Steuersatz der Positionen")
+            p.err(f"totals.vat_rate {tr} != VAT rate of the lines")
         if q2(tn * tr / 100) != tv:
-            p.err(f"totals.vat_amount {tv} != netto*Satz {q2(tn * tr / 100)}")
+            p.err(f"totals.vat_amount {tv} != net*rate {q2(tn * tr / 100)}")
         if tn + tv != tg:
-            p.err(f"totals.gross {tg} != netto+MwSt {tn + tv}")
+            p.err(f"totals.gross {tg} != net+VAT {tn + tv}")
 
     # ---- optionale Felder ----
     pay = inv["seller"]["payment"]
     if not filled(pay.get("due_date")) and not filled(pay.get("terms_days")):
-        p.warn(f"Kein Zahlungsziel (payment.due_date / payment.terms_days) angegeben -> "
-               f"Standard {DEFAULT_TERMS_DAYS} Tage ab Rechnungsdatum "
-               f"(EN 16931 BR-CO-25 verlangt Faelligkeit oder Zahlungsbedingung)")
+        p.warn(f"No payment term (payment.due_date / payment.terms_days) given -> "
+               f"default {DEFAULT_TERMS_DAYS} days from invoice date "
+               f"(EN 16931 BR-CO-25 requires a due date or payment terms)")
     if filled(pay.get("due_date")) and to_date(pay["due_date"]) is None:
-        p.err("payment.due_date: kein gueltiges Datum")
+        p.err("payment.due_date: not a valid date")
     if filled(pay.get("terms_days")) and not isinstance(pay["terms_days"], int):
-        p.err("payment.terms_days muss eine ganze Zahl sein")
+        p.err("payment.terms_days must be an integer")
     return data, p
 
 
@@ -311,7 +311,7 @@ MONGO_COLLECTION = "invoice_numbers"
 #         db = client.get_default_database(default=MONGO_DB_DEFAULT)
 #         return db[MONGO_COLLECTION]
 #     except Exception as e:  # noqa: BLE001
-#         print(f"  WARNUNG: MongoDB nicht erreichbar ({type(e).__name__}); nur lokale Nummernliste", file=sys.stderr)
+#         print(f"  WARNING: MongoDB unreachable ({type(e).__name__}); using the local number list only", file=sys.stderr)
 #         return None
 
 
@@ -361,8 +361,8 @@ def register_number(reg: dict, num: str, entry: dict) -> None:
         except DuplicateKeyError:
             existing = col.find_one({"_id": num})
             if existing.get("yaml") != entry["yaml"] and Path(existing.get("yaml") or "").exists():
-                sys.exit(f"Rechnungsnummer {num} wurde inzwischen anderweitig vergeben "
-                         f"({existing.get('yaml')}) -> Duplikat, bitte erneut starten")
+                sys.exit(f"Invoice number {num} has meanwhile been assigned elsewhere "
+                         f"({existing.get('yaml')}) -> duplicate, please run again")
             col.update_one({"_id": num}, {"$set": entry})
     reg[num] = entry
     save_registry_local(reg)
@@ -386,10 +386,10 @@ def resolve_number(inv: dict, src: Path, reg: dict, p: Problems) -> str | None:
 
     def assign(reason: str | None) -> str | None:
         if end is None:
-            p.err("Rechnungsnummer automatisch: billing_period.end fehlt/ungueltig")
+            p.err("Automatic invoice number: billing_period.end missing/invalid")
             return None
         num = next_number(reg, end)
-        p.warn(f"{reason + ' -> ' if reason else ''}Rechnungsnummer (BT-1) automatisch vergeben: {num}")
+        p.warn(f"{reason + ' -> ' if reason else ''}Invoice number (BT-1) assigned automatically: {num}")
         return num
 
     if not filled(cur) or str(cur).strip().lower() == "auto":
@@ -397,23 +397,23 @@ def resolve_number(inv: dict, src: Path, reg: dict, p: Problems) -> str | None:
     num = str(cur).strip()
     m = NUMBER_RE.fullmatch(num)
     if not m:
-        return assign(f"Rechnungsnummer '{num}' entspricht nicht JJJJMMTT-#### (mind. 4 Ziffern)")
+        return assign(f"Invoice number '{num}' does not match YYYYMMDD-#### (at least 4 digits)")
     try:
         dt.datetime.strptime(m.group(1), "%Y%m%d")
     except ValueError:
-        return assign(f"Rechnungsnummer '{num}': Datumsteil ungueltig")
+        return assign(f"Invoice number '{num}': date part invalid")
     owner = reg.get(num)
     # Verschobene/umbenannte YAML: existiert der registrierte Pfad nicht mehr, gehoert die Nummer weiter dieser Datei
     if owner and owner.get("yaml") != str(src) and Path(owner.get("yaml") or "").exists():
-        return assign(f"Rechnungsnummer {num} ist bereits vergeben an {owner.get('yaml')} "
-                      f"(erzeugt {owner.get('registered_on')})")
+        return assign(f"Invoice number {num} is already assigned to {owner.get('yaml')} "
+                      f"(created {owner.get('registered_on')})")
     if not owner:
         top = max_counter(reg)
         cnt = int(m.group(2))
         if cnt <= top:
-            p.warn(f"Zaehler {cnt} liegt unter dem hoechsten vergebenen ({top}); Luecke/Nachtrag?")
+            p.warn(f"Counter {cnt} is below the highest assigned ({top}); gap/late entry?")
         elif cnt != top + 1:
-            p.warn(f"Zaehler {cnt} ist nicht der naechste fortlaufende ({top + 1})")
+            p.warn(f"Counter {cnt} is not the next sequential one ({top + 1})")
     return num
 
 
@@ -786,11 +786,11 @@ def render_pdf(data: dict, out: Path, signature: Path | None) -> None:
 def to_pdfa3(src: Path, dst: Path, title: str, author: str) -> None:
     gs = shutil.which("gs")
     if not gs:
-        sys.exit("Ghostscript (gs) fehlt: brew install ghostscript")
+        sys.exit("Ghostscript (gs) is missing: brew install ghostscript")
     gsroot = Path(gs).resolve().parent.parent / "share" / "ghostscript"
     icc = next(iter(gsroot.rglob("default_rgb.icc")), None)
     if icc is None:
-        sys.exit("ICC-Profil default_rgb.icc von Ghostscript nicht gefunden")
+        sys.exit("Ghostscript ICC profile default_rgb.icc not found")
     defps = dst.parent / "PDFA_def.ps"
     safe = lambda x: x.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")  # noqa: E731
     defps.write_text(f"""%!
@@ -812,7 +812,7 @@ def to_pdfa3(src: Path, dst: Path, title: str, author: str) -> None:
                         f"-sOutputFile={dst}", str(defps), str(src)],
                        capture_output=True, text=True)
     if r.returncode != 0 or not dst.exists():
-        sys.exit(f"Ghostscript PDF/A-Konvertierung fehlgeschlagen:\n{r.stdout}{r.stderr}")
+        sys.exit(f"Ghostscript PDF/A conversion failed:\n{r.stdout}{r.stderr}")
 
 
 def embed_xml(pdfa: Path, xml: bytes, out: Path, title: str, author: str) -> None:
@@ -834,7 +834,7 @@ def ensure_mustang() -> bool:
     if not shutil.which("java"):
         return False
     SHARE.mkdir(parents=True, exist_ok=True)
-    print(f"  Lade Mustang-CLI nach {MUSTANG_JAR} ...")
+    print(f"  Downloading Mustang CLI to {MUSTANG_JAR} ...")
     r = subprocess.run(["curl", "-fsSL", "-o", str(MUSTANG_JAR), MUSTANG_URL])
     return r.returncode == 0 and MUSTANG_JAR.exists()
 
@@ -854,7 +854,7 @@ def summarize_mustang(out: str) -> list[str]:
     for m in re.finditer(r"<error[^>]*>(.*?)</error>", out, re.S):
         msgs.append(re.sub(r"\s+", " ", re.sub(r' location="[^"]*"| criterion="[^"]*"', "", m.group(0)))[:400])
     for m in re.finditer(r"<(?:warning)[^>]*>(.*?)</warning>", out, re.S):
-        msgs.append("WARNUNG " + re.sub(r"\s+", " ", re.sub(r' location="[^"]*"| criterion="[^"]*"', "", m.group(0)))[:300])
+        msgs.append("WARNING " + re.sub(r"\s+", " ", re.sub(r' location="[^"]*"| criterion="[^"]*"', "", m.group(0)))[:300])
     return msgs
 
 
@@ -981,18 +981,18 @@ def main() -> int:
 #     if args.sync_numbers:
 #         reg = load_registry()
 #         ok = sync_registry(reg)
-#         print(f"{len(reg)} Nummern; lokal ok, MongoDB {'ok' if ok else 'NICHT erreichbar'}")
+#         print(f"{len(reg)} numbers; local ok, MongoDB {'ok' if ok else 'NOT reachable'}")
 #         return 0 if ok else 3
 
     if args.yaml is None:
         ap.error("YAML-Datei angeben")
     src = args.yaml.expanduser().resolve()
     if not src.exists():
-        print(f"Datei nicht gefunden: {src}", file=sys.stderr)
+        print(f"File not found: {src}", file=sys.stderr)
         return 2
     out_pdf = (args.output.expanduser().resolve() if args.output else src.with_suffix(".pdf"))
 
-    print(f"[1/5] Pruefe {src.name}")
+    print(f"[1/5] Checking {src.name}")
     data, probs = load_and_check(src)
     reg = load_registry()
     number = None
@@ -1001,13 +1001,13 @@ def main() -> int:
         if number:
             data["invoice"]["number"] = number
     for w in probs.warnings:
-        print(f"  Hinweis: {w}")
+        print(f"  Note: {w}")
     if probs.errors:
-        print(f"\n{len(probs.errors)} Fehler:", file=sys.stderr)
+        print(f"\n{len(probs.errors)} error(s):", file=sys.stderr)
         for e in probs.errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print(f"  Pflichtfelder und Rechenwerte ok; Rechnungsnummer {number}")
+    print(f"  Required fields and arithmetic ok; invoice number {number}")
     if args.check_only:
         return 0
 
@@ -1016,15 +1016,15 @@ def main() -> int:
     author = inv["seller"]["name"]
     sig = (args.signature or Path(inv.get("signature_image") or DEFAULT_SIGNATURE)).expanduser()
 
-    print("[2/5] Erzeuge XML (CII, EN 16931)")
+    print("[2/5] Generating XML (CII, EN 16931)")
     xml = build_xml(data)
 
     with tempfile.TemporaryDirectory(prefix="erechnung-") as tmp:
         tmpd = Path(tmp)
-        print("[3/5] Erzeuge PDF")
+        print("[3/5] Generating PDF")
         raw = tmpd / "raw.pdf"
         render_pdf(data, raw, sig)
-        print("[4/5] Wandle nach PDF/A-3b und bette XML ein")
+        print("[4/5] Converting to PDF/A-3b and embedding XML")
         pdfa = tmpd / "pdfa.pdf"
         to_pdfa3(raw, pdfa, title, author)
         embed_xml(pdfa, xml, out_pdf, title, author)
@@ -1032,20 +1032,20 @@ def main() -> int:
     if args.xml:
         out_pdf.with_suffix(".xml").write_bytes(xml)
 
-    print(f"[5/5] Validiere {out_pdf.name}")
+    print(f"[5/5] Validating {out_pdf.name}")
     if args.no_mustang:
-        print("  uebersprungen (--no-mustang); nur XSD-Pruefung der factur-x-Bibliothek lief")
+        print("  skipped (--no-mustang); only the factur-x library's XSD check ran")
     elif not ensure_mustang():
-        print("  Mustang/Java nicht verfuegbar -> nur XSD-Pruefung lief", file=sys.stderr)
+        print("  Mustang/Java not available -> only the XSD check ran", file=sys.stderr)
         return 3
     else:
         ok, report = mustang_validate(out_pdf)
         if not ok:
-            print("  VALIDIERUNG FEHLGESCHLAGEN:", file=sys.stderr)
+            print("  VALIDATION FAILED:", file=sys.stderr)
             for m in summarize_mustang(report) or [report[-2000:]]:
                 print(f"  - {m}", file=sys.stderr)
             return 4
-        print("  XSD + EN-16931-Schematron + PDF/A: gueltig")
+        print("  XSD + EN 16931 Schematron + PDF/A: valid")
 
     # Nummer erst nach erfolgreicher Validierung verbrauchen
     entry = {"yaml": str(src), "pdf": str(out_pdf),
@@ -1053,7 +1053,7 @@ def main() -> int:
     register_number(reg, number, entry)
     write_number_back(src, number)
 
-    print(f"\nFertig: {out_pdf}  (Rechnungsnummer {number})")
+    print(f"\nDone: {out_pdf}  (invoice number {number})")
     return 0
 
 
