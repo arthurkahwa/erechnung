@@ -1,0 +1,55 @@
+invoice:
+  number: "auto"           # BT-1
+  issue_date: 2026-12-04               # BT-2
+  type_code: "380"                     # BT-3, commercial invoice
+  currency: EUR                        # BT-5
+  buyer_reference: "ORDER-2026-01"       # BT-10, order reference
+  billing_period:                      # BG-14
+    start: 2026-11-01
+    end: 2026-11-30
+
+  seller:                              # BG-4
+    id: "123/456/78901"                # BT-29, seller identifier (required without VAT ID)
+    name: "Erika Mustermann"
+    address:
+      street: "Musterstrasse 1"
+      postal_code: "80331"
+      city: "Muenchen"
+      country: DE
+    tax_registration:
+      tax_number: "123/456/78901"      # BT-32 (Steuernummer)
+    contact:
+      phone: "+49 170 0000000"
+      email: "erika@example.com"
+    payment:
+      iban: "DE02120300000000202051"   # BT-84
+      bank_name: "Musterbank"            # BIC not on the invoice
+      terms_days: 7                    # BT-20, payable within 7 days
+
+  buyer:                               # BG-7
+    name: "Beispiel Kunde GmbH"
+    contact_name: "Max Beispiel"      # z.Hd.
+    contact_mail: "rechnungen@example.com"
+    cc_mail: "max@example.com"
+    address:
+      street: "Beispielweg 2"
+      postal_code: "80331"
+      city: "Muenchen"
+      country: DE
+
+  lines:                               # BG-25 (copy a block per line)
+    - id: "1"
+      name: "TODO title"
+      description: "TODO details; separate items with semicolons"
+      quantity: 1
+      unit_code: "C62"                 # UN/ECE unit, C62 = piece
+      unit_price: 70.00
+      line_net: 70.00                  # quantity * unit_price
+      vat_category: S
+      vat_rate: 19
+
+  totals:                              # BG-22, must match the lines
+    net: 70.00                         # BT-109
+    vat_rate: 19
+    vat_amount: 13.30                  # BT-110
+    gross: 83.30                       # BT-112
